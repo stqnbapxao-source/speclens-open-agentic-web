@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "actions": {
+    "module": "./bridge-actions.js",
+    "sharedTools": [
+      "list_conformance_rules"
+    ]
+  }
+}

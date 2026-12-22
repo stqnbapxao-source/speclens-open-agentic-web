@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "protocol": "nsdeploy-link/v1",
+  "links": [
+    {
+      "name": "worldwide_agentic_web",
+      "url": "https://worldwideagenticweb.org/worldwide_agentic_web_widget",
+      "description": "Official World Wide Agentic Web guide answering questions about the initiative, challenge dates, and MVP specification."
+    }
+  ]
+}

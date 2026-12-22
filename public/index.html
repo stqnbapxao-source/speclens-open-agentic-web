@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SpecLens — Open Agentic Web Inspector &amp; Trust Studio</title>
+    <meta name="description" content="Inspect any public Open Agentic Web site against MVP 0.3 conformance rules, visualize multi-agent network topology, and collaborate with browser-side BYOK auditing agents.">
+    <link rel="agent-manifest" type="application/json" href="/agent-manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/speclens.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#0B6E69" />
+            <circle cx="13" cy="13" r="3.2" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="24" cy="12" r="2.6" stroke="#A7E3DD" stroke-width="1.8" />
+            <circle cx="22" cy="24" r="3.2" stroke="#FFFFFF" stroke-width="1.8" />
+            <path d="M16 12.6L21.4 12.2M14.8 15.6L19.8 21.4M23.5 14.6L22.6 20.8" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h1 class="brand-title">SpecLens</h1>
+            <p class="brand-sub">Open Agentic Web Inspector &amp; Trust Studio</p>
+          </div>
+        </div>
+
+        <nav class="topbar-links" aria-label="Open Agentic Web published artifacts">
+          <a class="manifest-pill" href="/agent-manifest.json" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8.3L6.3 11.5L13 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            MVP 0.3 Manifest
+          </a>
+          <a class="btn-secondary" href="/speclens_auditor.network.json" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;">
+            Network JSON
+          </a>
+          <button type="button" class="btn-secondary" id="btn-export-report">Export Audit JSON</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="command-strip" aria-label="Site conformance scanner">
+      <div class="command-surface">
+        <div class="command-top-row">
+          <div class="mode-switch" role="group" aria-label="Inspection input mode">
+            <button type="button" class="mode-btn is-active" data-input-mode="url">Live Public URL</button>
+            <button type="button" class="mode-btn" data-input-mode="raw">Paste Manifest / Network JSON</button>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Quick inspect:</span>
+            <button type="button" class="preset-btn" data-preset-url="__SELF__">This Site (SpecLens)</button>
+            <button type="button" class="preset-btn" data-preset-url="https://worldwideagenticweb.org">worldwideagenticweb.org</button>
+          </div>
+        </div>
+
+        <form id="inspect-url-form" class="url-form">
+          <input
+            id="target-url-input"
+            class="url-input"
+            type="url"
+            placeholder="https://worldwideagenticweb.org or any Open Agentic Web site URL"
+            aria-label="Public Open Agentic Web site URL"
+            required
+          >
+          <button type="submit" id="inspect-submit-btn" class="btn-primary">Inspect Site</button>
+        </form>
+
+        <div id="raw-json-panel" class="raw-panel" hidden>
+          <div class="raw-grid">
+            <div>
+              <label class="field-label" for="raw-manifest-input">agent-manifest.json</label>
+              <textarea id="raw-manifest-input" class="raw-textarea" placeholder='{"brand": "...", "networks": [...]}'></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="raw-network-input">Resolved .network.json or .hocon</label>
+              <textarea id="raw-network-input" class="raw-textarea" placeholder='{"tools": [...]}'></textarea>
+            </div>
+          </div>
+          <button type="button" id="raw-audit-btn" class="btn-primary">Audit Draft JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="studio-grid">
+      <section class="observatory-pane" aria-label="Conformance and topology observatory">
+        <div id="audit-summary" class="audit-summary" aria-live="polite">
+          <div class="summary-loading">Running live self-conformance audit…</div>
+        </div>
+
+        <div class="workspace-tabs" role="tablist" aria-label="Observatory views">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-workspace-tab="checks">Conformance Audit (21 Rules)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-workspace-tab="topology">Agent Topology Graph</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-workspace-tab="compare">Compare &amp; Trust Ledger</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-workspace-tab="artifacts">Raw Artifacts</button>
+        </div>
+
+        <div id="workspace-tab-content" class="workspace-tab-content"></div>
+      </section>
+
+      <aside class="agent-pane" aria-label="Browser-side multi-agent auditor">
+        <div class="agent-header">
+          <div>
+            <h2 class="agent-title">SpecLens Multi-Agent Auditor</h2>
+            <p class="agent-meta">4 agents · 6 grounded actions · 1 consented peer link</p>
+          </div>
+          <button type="button" class="btn-secondary" id="sl-reset-chat">New Chat</button>
+        </div>
+
+        <div class="byok-box">
+          <div class="byok-row">
+            <input
+              id="sl-key"
+              class="key-input"
+              type="password"
+              autocomplete="off"
+              data-agent-check="key"
+              placeholder="Paste Otari (otk_...), OpenAI (sk-...), or OpenRouter key"
+              aria-label="LLM API Key"
+            >
+            <button type="button" id="sl-apply" class="btn-save-key" data-agent-check="key-save">Save &amp; apply</button>
+          </div>
+          <p id="sl-byok-status" class="byok-status" data-state="idle">
+            Ready for your BYOK key · Key stays strictly in this browser tab.
+          </p>
+
+          <details class="advanced-byok">
+            <summary>Model &amp; Provider Settings (Mozilla Otari, OpenAI, OpenRouter, Anthropic, Gemini)</summary>
+            <div class="advanced-grid">
+              <div>
+                <label class="field-label" for="sl-provider">Provider</label>
+                <select id="sl-provider" class="adv-input">
+                  <option value="auto">Auto-detect from API key prefix</option>
+                  <option value="otari_us">Mozilla Otari (US)</option>
+                  <option value="otari_eu">Mozilla Otari (EU)</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="groq">Groq</option>
+                  <option value="huggingface">Hugging Face</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sl-base-url">Provider Base URL</label>
+                <input id="sl-base-url" class="adv-input" type="url" placeholder="https://api.otari.ai/api/v1">
+              </div>
+              <div>
+                <label class="field-label" for="sl-model">Model</label>
+                <input id="sl-model" class="adv-input" type="text" placeholder="alibaba/qwen3.8-flash">
+              </div>
+            </div>
+            <div class="otari-note">
+              <a href="https://otari.ai" target="_blank" rel="noopener noreferrer">Get a Mozilla Otari key</a>
+              <button type="button" class="link-btn" id="sl-clear-key">Clear saved key</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="sample-prompts" aria-label="Quick agent prompts">
+          <button type="button" class="prompt-chip" data-sample-prompt="Inspect the current studio state and summarize the latest site audit score and findings.">Summarize active audit</button>
+          <button type="button" class="prompt-chip" data-sample-prompt="Audit https://worldwideagenticweb.org and list its agents, CORS posture, and conformance checks.">Audit worldwideagenticweb.org</button>
+          <button type="button" class="prompt-chip" data-sample-prompt="Publish a verified trust attestation for the currently audited site.">Publish attestation</button>
+          <button type="button" class="prompt-chip" data-sample-prompt="Ask the World Wide Agentic Web peer guide what the official Open Agentic Web Challenge dates are.">Ask peer guide</button>
+        </div>
+
+        <div id="sl-messages" class="chat-stream" aria-live="polite"></div>
+
+        <div class="chat-composer">
+          <textarea
+            id="sl-input"
+            class="chat-input"
+            rows="2"
+            data-agent-check="input"
+            placeholder="Ask the SpecLens agents to audit a URL, explain MVP 0.3 rules, compare sites, or publish an attestation…"
+            aria-label="Message SpecLens agents"
+          ></textarea>
+          <button type="button" id="sl-send" class="btn-primary" data-agent-check="send">Send</button>
+        </div>
+      </aside>
+    </main>
+
+    <div id="consent-dialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="consent-title" hidden>
+      <div class="dialog-card">
+        <h2 id="consent-title" class="dialog-title">Confirm Action</h2>
+        <p id="consent-body" class="dialog-body"></p>
+        <div id="consent-details" class="dialog-details"></div>
+        <div class="dialog-actions">
+          <button type="button" id="consent-cancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="consent-allow" class="btn-primary">Allow</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="studio-toast" class="studio-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

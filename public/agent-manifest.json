@@ -1,0 +1,103 @@
+{
+  "brand": "SpecLens — Open Agentic Web Inspector & Trust Studio",
+  "networks": [
+    {
+      "name": "speclens_auditor",
+      "front_man": "speclens_coordinator",
+      "hocon": "./speclens_auditor.network.json",
+      "description": "Audit any public Open Agentic Web site against the MVP 0.3 specification, inspect its multi-agent topology and security posture, compare audited sites, and issue verifiable browser-side trust attestations.",
+      "tags": [
+        "agentified-website",
+        "conformance-inspector",
+        "developer-tools",
+        "security-audit"
+      ],
+      "sample_queries": [
+        "Inspect the current studio state and summarize the latest site audit score and findings.",
+        "Audit https://worldwideagenticweb.org and list its agents, CORS posture, and conformance checks.",
+        "List all MVP 0.3 conformance rules related to CORS, grounded capabilities, and private context.",
+        "Publish a verified trust attestation for the currently audited site.",
+        "Ask the World Wide Agentic Web peer guide what the official Open Agentic Web Challenge dates are."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "allowed_peers": [
+    "https://worldwideagenticweb.org"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only the approved peer sites listed in allowed_peers, and always requests explicit visitor consent before sending any peer request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "speclens_auditor",
+    "front_man": "speclens_coordinator",
+    "available": false,
+    "reason": "Static browser-first Open Agentic Web studio; grounded capabilities run through site actions."
+  },
+  "theme": {
+    "primary": "#0b6e69"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "speclens_auditor",
+        "front_man": "speclens_coordinator",
+        "aliases": [
+          "speclens_auditor",
+          "speclens_coordinator"
+        ],
+        "url": "speclens_auditor"
+      }
+    ],
+    "imports": [
+      {
+        "name": "worldwide_agentic_web",
+        "url": "https://worldwideagenticweb.org/worldwide_agentic_web_widget"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "inspect_site_url",
+      "get_studio_state",
+      "list_conformance_rules",
+      "compare_audited_sites",
+      "publish_trust_attestation",
+      "clear_audit_workspace"
+    ],
+    "effects": {
+      "read": [
+        "inspect_site_url",
+        "get_studio_state",
+        "list_conformance_rules",
+        "compare_audited_sites"
+      ],
+      "irreversible": [
+        "publish_trust_attestation",
+        "clear_audit_workspace"
+      ]
+    }
+  }
+}
